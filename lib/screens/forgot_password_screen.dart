@@ -29,7 +29,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     try {
       await _authService.resetPassword(
-        email: _emailController.text.trim(),
+        usernameOrEmail: _emailController.text.trim(),
       );
 
       if (!mounted) return;

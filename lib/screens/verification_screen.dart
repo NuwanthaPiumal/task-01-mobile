@@ -36,7 +36,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
     try {
       final result = await _authService.confirmSignUp(
-        email: widget.email,
+        username: widget.email,
         confirmationCode: _codeController.text.trim(),
       );
 
@@ -63,7 +63,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
     setState(() => _isResending = true);
 
     try {
-      await _authService.resendSignUpCode(email: widget.email);
+      await _authService.resendSignUpCode(username: widget.email);
       if (!mounted) return;
       _showSuccess('Verification code resent to ${widget.email}');
     } catch (e) {
