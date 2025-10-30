@@ -28,11 +28,22 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     setState(() => _isLoading = true);
 
     try {
+      // Ensure no user is currently signed in. If a session exists,
+      // calling resetPassword while signed-in can behave unexpectedly
+      // or send the code to the wrong account. Sign out first.
+      final signedIn = await _authService.isSignedIn();
+      if (signedIn) {
+        await _authService.signOut();
+      }
+
       await _authService.resetPassword(
-        email: _emailController.text.trim(),
+        usernameOrEmail: _emailController.text.trim(),
       );
 
       if (!mounted) return;
+
+      // Let the user know the code was sent and navigate to the confirm screen.
+      _showSuccess('Verification code sent to ${_emailController.text.trim()}');
 
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
@@ -56,6 +67,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       SnackBar(
         content: Text(message),
         backgroundColor: Colors.red,
+      ),
+    );
+  }
+
+  void _showSuccess(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.green,
       ),
     );
   }

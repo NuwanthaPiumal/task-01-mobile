@@ -17,38 +17,46 @@ class AuthService {
     }
   }
 
-  // Sign up new user
+  // ✅ Sign up new user
   Future<SignUpResult> signUp({
-    required String email,
+    required String username, // non-email username
     required String password,
     required String name,
+    required String email,
+    required String phoneNumber,
   }) async {
     try {
       final userAttributes = {
-        AuthUserAttributeKey.email: email,
-        AuthUserAttributeKey.name: name,
+        CognitoUserAttributeKey.preferredUsername: username,
+        CognitoUserAttributeKey.name: name,
+        CognitoUserAttributeKey.email: email,
+        CognitoUserAttributeKey.phoneNumber: phoneNumber,
       };
 
       final result = await Amplify.Auth.signUp(
-        username: email,
+        username: username,
         password: password,
-        options: SignUpOptions(userAttributes: userAttributes),
+        options: SignUpOptions(
+          userAttributes: userAttributes,
+        ),
       );
 
       return result;
     } on AuthException catch (e) {
       throw Exception('Sign up failed: ${e.message}');
+    } catch (e) {
+      throw Exception('Unexpected sign up error: $e');
     }
   }
 
   // Confirm sign up with verification code
   Future<SignUpResult> confirmSignUp({
-    required String email,
+    required String username,
     required String confirmationCode,
   }) async {
     try {
       final result = await Amplify.Auth.confirmSignUp(
-        username: email,
+        username: username,
         confirmationCode: confirmationCode,
       );
       return result;
@@ -58,22 +66,22 @@ class AuthService {
   }
 
   // Resend confirmation code
-  Future<void> resendSignUpCode({required String email}) async {
+  Future<void> resendSignUpCode({required String username}) async {
     try {
-      await Amplify.Auth.resendSignUpCode(username: email);
+      await Amplify.Auth.resendSignUpCode(username: username);
     } on AuthException catch (e) {
       throw Exception('Failed to resend code: ${e.message}');
     }
   }
 
-  // Sign in
+  // ✅ Sign in (supports username or email alias)
   Future<SignInResult> signIn({
-    required String email,
+    required String usernameOrEmail,
     required String password,
   }) async {
     try {
       final result = await Amplify.Auth.signIn(
-        username: email,
+        username: usernameOrEmail,
         password: password,
       );
 
@@ -104,9 +112,9 @@ class AuthService {
   }
 
   // Reset password - send code
-  Future<void> resetPassword({required String email}) async {
+  Future<void> resetPassword({required String usernameOrEmail}) async {
     try {
-      await Amplify.Auth.resetPassword(username: email);
+      await Amplify.Auth.resetPassword(username: usernameOrEmail);
     } on AuthException catch (e) {
       throw Exception('Password reset failed: ${e.message}');
     }
@@ -114,13 +122,13 @@ class AuthService {
 
   // Confirm password reset
   Future<void> confirmResetPassword({
-    required String email,
+    required String usernameOrEmail,
     required String newPassword,
     required String confirmationCode,
   }) async {
     try {
       await Amplify.Auth.confirmResetPassword(
-        username: email,
+        username: usernameOrEmail,
         newPassword: newPassword,
         confirmationCode: confirmationCode,
       );
@@ -139,7 +147,7 @@ class AuthService {
     }
   }
 
-  // Setup MFA
+  // Setup MFA (TOTP)
   Future<Uri> setUpTotp() async {
     try {
       final result = await Amplify.Auth.setUpTotp();

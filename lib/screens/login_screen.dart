@@ -37,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       final result = await _authService.signIn(
-        email: _emailController.text.trim(),
+        usernameOrEmail: _emailController.text.trim(),
         password: _passwordController.text,
       );
 

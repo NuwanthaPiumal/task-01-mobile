@@ -3,11 +3,15 @@ import '../services/auth_service.dart';
 import 'login_screen.dart';
 
 class VerificationScreen extends StatefulWidget {
-  final String email;
+  // `username` is the actual Cognito username used for confirm/resend.
+  // `displayEmail` is optional and only used for showing the recipient in the UI.
+  final String username;
+  final String? displayEmail;
 
   const VerificationScreen({
     super.key,
-    required this.email,
+    required this.username,
+    this.displayEmail,
   });
 
   @override
@@ -36,7 +40,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
     try {
       final result = await _authService.confirmSignUp(
-        email: widget.email,
+        username: widget.username,
         confirmationCode: _codeController.text.trim(),
       );
 
@@ -63,9 +67,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
     setState(() => _isResending = true);
 
     try {
-      await _authService.resendSignUpCode(email: widget.email);
+      await _authService.resendSignUpCode(username: widget.username);
       if (!mounted) return;
-      _showSuccess('Verification code resent to ${widget.email}');
+      _showSuccess(
+          'Verification code resent to ${widget.displayEmail ?? widget.username}');
     } catch (e) {
       if (!mounted) return;
       _showError(e.toString().replaceAll('Exception: ', ''));
@@ -123,7 +128,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'We sent a verification code to\n${widget.email}',
+                'We sent a verification code to\n${widget.displayEmail ?? widget.username}',
                 style: const TextStyle(
                   fontSize: 16,
                   color: Colors.grey,

@@ -40,7 +40,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
     try {
       await _authService.confirmResetPassword(
-        email: widget.email,
+        usernameOrEmail: widget.email,
         newPassword: _passwordController.text,
         confirmationCode: _codeController.text.trim(),
       );
